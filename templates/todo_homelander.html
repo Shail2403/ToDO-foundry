@@ -1,0 +1,223 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo-Landing...</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{% static 'css/todo_homelander.css' %}">
+
+</head>
+<body>
+    <h1 class="boxed-heading">ToDO App</h1>
+
+    
+
+     <section id="task-category" class="my-4">
+        <div class="container diff-wrapper">
+             <h3 class="todo-heading">Tasks List <small class="text-muted">(Categorized by Pending & Completed with sorting↕ Options...)</small></h3>
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light fw bold text-center">Pending Tasks
+                            <button class="btn btn-sm btn-outline-secondary sort-btn" data-target="pending" title="Sort Tasks by Last Updated time ">
+                                ↕
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            {% for task in pending_tasks %}
+                            <div class="point-box point-a" data-updated="{{ task.updated_at|date:'U' }}">
+                                <details class="task-details">
+                                    <summary class="task-text"><i class="fa-solid fa-box">{{task.id}}</i>&nbsp;  {{ task.task|truncatechars:40 }}</summary>
+                                    <p class="full-task-text">{{ task.task }}</p>
+                                </details>
+                                <div class="btn-group task-buttons">
+                                    <a href="{% url 'mark_as_done' task.pk %}" class="btn btn-success rounded-0"><i class="fa fa-check"></i> Mark as Done</a>
+                                    <a href="{% url 'delete_task' task.pk %}" class="btn btn-danger rounded-3"><i class="fa fa-trash"></i></a>
+                                    <a href="#" class="btn btn-primary rounded-circle edit-btn" data-id="{{ task.pk }}"><i class="fa fa-pencil"></i></a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-2 text-center">
+                            {% if pending_tasks.has_previous %}
+                                                            <a href="?pending_tasks_page={{ pending_tasks.previous_page_number }}" class="btn btn-outline-primary btn-sm">Prev</a>
+                            {% endif %}
+                            
+                            {% for num in pending_tasks.paginator.page_range %}
+                                                            {% if pending_tasks.number == num %}
+                                                                <span class="btn btn-primary btn-sm">{{ num }}</span>
+                                                            {% else %}
+                                                                <a href="?pending_tasks_page={{ num }}" class="btn btn-outline-primary btn-sm">{{ num }}</a>
+                                                            {% endif %}
+                            {% endfor %}
+                            
+                            {% if pending_tasks.has_next %}
+                                                            <a href="?pending_tasks_page={{ pending_tasks.next_page_number }}" class="btn btn-outline-primary btn-sm">Next</a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light fw bold text-center">Completed Tasks
+                            <button class="btn btn-sm btn-outline-secondary sort-btn" data-target="completed" data-bs-toggle="tooltip" data-bs-placement="top" title="Sort Tasks by Updated time">
+                                ↕
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            {% for task in completed_tasks %}
+                            <div class="point-box point-a" data-updated="{{ task.updated_at|date:'U' }}">
+                                <details class="task-details">
+                                    <summary class="task-text"><i class="fa-solid fa-box">{{task.pk}}</i>&nbsp;  {{ task.task|truncatechars:40 }}</summary>
+                                    <p class="full-task-text">{{ task.task }}</p>
+                                </details>
+                                <div class="btn-group task-buttons">
+                                    <a href="{% url 'mark_as_undone' task.pk %}" class="btn btn-success rounded-0"><i class="fa fa-undo"></i>Add to Pending</a>
+                                    <a href="{% url 'delete_task' task.pk %}" class="btn btn-danger rounded-3"><i class="fa fa-trash"></i></a>
+                                    <a href="#" class="btn btn-primary rounded-circle edit-btn" data-id="{{ task.pk }}"><i class="fa fa-pencil"></i></a>
+                                </div>
+                            </div>
+                            {% endfor %}                          
+                        </div>
+                        <div class="mt-2 text-center">
+                            {% if completed_tasks.has_previous %}
+                                <a href="?completed_tasks_page={{ completed_tasks.previous_page_number }}" class="btn btn-outline-success btn-sm">Prev</a>
+                            {% endif %}
+                        
+                            {% for num in completed_tasks.paginator.page_range %}
+                                {% if completed_tasks.number == num %}
+                                    <span class="btn btn-success btn-sm">{{ num }}</span>
+                                {% else %}
+                                    <a href="?completed_tasks_page={{ num }}" class="btn btn-outline-success btn-sm">{{ num }}</a>
+                                {% endif %}
+                            {% endfor %}
+                        
+                            {% if completed_tasks.has_next %}
+                                <a href="?completed_tasks_page={{ completed_tasks.next_page_number }}" class="btn btn-outline-success btn-sm">Next</a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            {% if messages %}
+            <ul>
+                {% for message in messages %}
+                    <li style="color: red;">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <form style="margin-top:10px;" action="{% url 'addTask' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="task_id" id="task_id" value="">
+
+                <div class="input-group mb-3">
+                    <input type="text" id="task_input" name="task" class="form-control" placeholder="Add a Task here...">
+                    <button type="submit"  id="task_btn" class="btn btn-outline-primary" style="width:200px;"><i class="fa fa-plus"    style="color: #1E90FF; font-size: 26px; text-shadow: 0 0 6px #1E90FF, 0 0 10px #1E90FF;"></i>ADD</button>
+                </div>
+            </form>
+
+
+        </div>
+    </section>
+
+    
+
+<script>
+// Wait for DOM to be fully loaded
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Select all edit buttons using the edit-btn class
+    const editButtons = document.querySelectorAll('a.edit-btn');
+    
+    console.log('Found edit buttons:', editButtons.length); // Debug line
+    
+    editButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            console.log('Edit button clicked'); // Debug line
+            
+            // Get the parent container
+            const taskBox = this.closest('.point-box');
+            
+            // Get task text from the full-task-text paragraph
+            const fullTaskElement = taskBox.querySelector('.full-task-text');
+            const taskText = fullTaskElement ? fullTaskElement.textContent.trim() : '';
+            
+            console.log('Task text:', taskText); // Debug line
+            
+            // Get task ID from the data-id attribute of THIS button
+            const taskId = this.getAttribute('data-id');
+            
+            console.log('Task ID:', taskId); // Debug line
+            
+            // Set values in form
+            const taskInput = document.getElementById('task_input');
+            const taskIdInput = document.getElementById('task_id');
+            const taskBtn = document.getElementById('task_btn');
+            
+            if (taskInput && taskIdInput && taskBtn) {
+                taskInput.value = taskText;
+                taskIdInput.value = taskId;
+                taskBtn.innerHTML = '<i class="fa fa-pencil"></i> UPDATE';
+                
+                // Scroll to form and focus
+                taskInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => taskInput.focus(), 500);
+            } else {
+                console.error('Form elements not found!');
+            }
+        });
+    });
+    
+});
+
+</script>
+
+<script>
+document.querySelectorAll('.sort-btn').forEach(button => {
+    button.addEventListener('click', () => {
+        const target = button.dataset.target; // pending or completed
+        const container = button.closest('.card').querySelector('.card-body');
+        const items = Array.from(container.querySelectorAll('.point-box'));
+
+        // Toggle sort order stored on button
+        const ascending = button.dataset.order !== 'asc';
+        button.dataset.order = ascending ? 'asc' : 'desc';
+
+        items.sort((a, b) => {
+            const aTime = parseInt(a.dataset.updated);
+            const bTime = parseInt(b.dataset.updated);
+            return ascending ? aTime - bTime : bTime - aTime;
+        });
+
+        // Re-append sorted items
+        items.forEach(item => container.appendChild(item));
+    });
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    const tooltipList = [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
+});
+</script>
+
+
+
+</body>
+</html>
+

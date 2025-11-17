@@ -1,0 +1,173 @@
+h1{
+    text-align: center;
+}
+
+:root{
+    --diff-width:90%;
+    --point-border:#dcdcdc;
+    --point-radius: 6px;
+    --point-padding: 10px 14px;
+    --card-max-width: 100%;
+    --title-color: #212529;
+    --point-bg: #ffffff;
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* wrapper keeps table approx 90% width and centered */
+.diff-wrapper {
+  max-width: var(--diff-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* section title styling (kept subtle) */
+/* .diff-title {
+  color: var(--title-color);
+  text-align: left;     
+  font-weight: 600;
+} */
+
+/* point-box style: slight border, rounded corners, left-aligned text */
+.point-box {
+  border: 1px solid var(--point-border);
+  border-radius: var(--point-radius);
+  padding: var(--point-padding);
+  margin-bottom: 10px;
+  background: var(--point-bg);
+  text-align: left;        /* ensures text starts from left inside the box */
+  box-shadow: none;
+}
+
+.card {
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  border: 0;
+}
+
+/* make sure card header text is centered (only the headings) */
+.card-header {
+  text-align: center;
+}
+
+/* small screens: increase spacing and make point boxes full-width visually */
+@media (max-width: 575.98px) {
+  .diff-wrapper {
+    max-width: 98%;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .point-box {
+    padding: 12px 14px;
+    font-size: 0.95rem;
+  }
+}
+
+/* medium screens: ensure columns stack nicely and preserve left align inside boxes */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .diff-wrapper {
+    max-width: 95%;
+  }
+}
+
+/* optional: hover highlight for point boxes (subtle) */
+.point-box:hover {
+  transform: translateY(-2px);
+  transition: transform 150ms ease;
+}
+
+.point-a { background: #f3fbff; }  /* pale blue */
+.point-b { background: #f7fff3; }  /* pale green */
+
+/* ADDED: fix layout so text stays left and buttons stay right inside the box */
+.point-box {
+    display: flex;                /* ADDED */
+    justify-content: space-between; /* ADDED */
+    align-items: center;          /* ADDED */
+}
+
+/* .todo-heading {
+    display: inline-block;
+    padding-bottom: 8px;
+    border-bottom: 3px solid #0d6efd; 
+    color: #0d6efd;
+} */
+
+.todo-heading {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 10px;
+}
+
+/* smooth, blended, natural rainbow underline */
+.todo-heading::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 5px;
+
+    background: linear-gradient(
+        90deg,
+        red,
+        orange,
+        yellow,
+        green,
+        cyan,
+        blue,
+        violet
+    );
+
+    border-radius: 3px;
+}
+
+/* Remove default triangle */
+.task-details summary {
+    list-style: none;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+
+.task-details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Full text hidden until expanded */
+.full-task-text {
+    display: none;
+    margin-top: 6px;
+}
+
+/* Show full text when expanded */
+.task-details[open] .full-task-text {
+    display: block;
+}
+
+/* Default buttons: same line, right side */
+.point-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.task-buttons {
+    display: flex;
+    gap: 6px; /* space between buttons */
+}
+
+/* Buttons move below text when expanded */
+.point-box:has(details[open]) {
+    flex-direction: column; /* stack content vertically */
+    align-items: flex-start; /* left align text and buttons */
+}
+
+.point-box:has(details[open]) .task-buttons {
+    margin-top: 8px; /* spacing below expanded text */
+}
+
+
+.card-body {
+    min-height: calc(5 * 70px + 40px); /* 5 point-boxes + gaps/padding */
+}
